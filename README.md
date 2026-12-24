@@ -1,0 +1,31 @@
+# Homcontrols Relay for Home Assistant
+
+[![Add this repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fanand-010%2Fhomcontrols-home-assistant)
+
+**Developer preview** for Home Assistant OS with Supervisor. The app combines a remote
+HTTPS dashboard and selected voice devices in a single outbound relay tunnel. Pairing
+requires an active account on a voice-enabled Homcontrols portal. Availability of
+Alexa and Google Home linking depends on the operator's pilot configuration.
+
+## Install
+
+1. Open the button above or use Settings → Apps → Install app → ⋮ → Repositories.
+2. Add `https://github.com/anand-010/homcontrols-home-assistant` and select **Homcontrols Relay**.
+3. Install the app. The first installation builds locally and requires internet access.
+4. Review the [pairing and exposure guide](homcontrols_relay/DOCS.md) before starting.
+
+The app supports amd64 and aarch64. It expects the standard internal Home Assistant
+HTTP service on port 8123. Keep Home Assistant login enabled. Do not use a trusted
+network login bypass for the app. Each account has one gateway slot. Never publish
+your pairing code, device credentials or backup files.
+
+## Permissions
+
+Home Assistant API access lets the app read the local exposure lists and entity states
+and call supported services. The Supervisor credential stays on the home server.
+Use **disabled** to turn off voice discovery and control. The dashboard still requires
+normal Home Assistant authentication. Stop the app to disconnect the local tunnel.
+
+The build verifies the downloaded [FRP](https://github.com/fatedier/frp) and
+[Caddy](https://github.com/caddyserver/caddy) releases against pinned SHA-256 checksums.
+This repository contains the app only. It does not include a relay server.
