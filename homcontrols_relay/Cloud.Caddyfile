@@ -1,0 +1,32 @@
+{
+    admin off
+    auto_https off
+    default_bind 127.0.0.1
+    metrics
+    servers 127.0.0.1:18080 {
+        name gateway
+        trusted_proxies static 127.0.0.1/32
+    }
+}
+http://__HOME__:18080 {
+    request_header Host __HOME__
+    request_header -Forwarded
+    request_header -X-Forwarded-For
+    request_header X-Forwarded-Host __HOME__
+    request_header X-Forwarded-Proto https
+    handle /_homcontrols/voice {
+        request_body {
+            max_size 64KB
+        }
+        reverse_proxy 127.0.0.1:17402
+    }
+    handle {
+        reverse_proxy http://homeassistant:8123 {
+            header_up -X-Forwarded-For
+            header_up -Forwarded
+        }
+    }
+}
+http://127.0.0.1:17401 {
+    metrics /metrics
+}

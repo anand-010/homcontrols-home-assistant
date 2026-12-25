@@ -10,6 +10,7 @@ import re
 import secrets
 import shutil
 import signal
+import subprocess
 import sys
 import tarfile
 import tempfile
@@ -26,6 +27,32 @@ PORTAL="https://admin.homcontrols.cloud"
 CSRF=secrets.token_urlsafe(32)
 PAIR_LOCK=asyncio.Lock()
 READY=asyncio.Event()
+
+
+def prepare_gateway(directory, template, caddy):
+    """Upgrade in place before starting either process. Safe to repeat after a restart."""
+    path=directory/"home.json"
+    kit=json.loads(path.read_bytes())
+    slug=kit["tenant"]
+    if (not re.fullmatch(r"r-[0-9a-f]{32}",slug) or not kit.get("portal")
+            or not kit.get("oracle") or not kit.get("portable") or kit.get("local_port")!=8123
+            or not re.fullmatch("[a-f0-9]{64}",kit["voice_key"])):
+        raise ValueError("Unrecognized Home Assistant gateway")
+    host=slug+".homcontrols.cloud"
+    config=template.read_text().replace("__HOME__",host)
+    kit.update(suffix="homcontrols.cloud", endpoint="https://control.homcontrols.cloud:7443",edge_tls=True)
+    # Write the listener before the mode flag. A partial write will be retried
+    # before FRP starts, so the old HTTP listener can never serve the new route.
+    with tempfile.TemporaryDirectory(dir=directory) as tmp:
+        stage=Path(tmp)
+        (stage/"Caddyfile").write_text(config)
+        (stage/"home.json").write_text(json.dumps(kit))
+        subprocess.run([str(caddy),"validate","--config",str(stage/"Caddyfile"),"--adapter","caddyfile"],
+                       check=True,env={"HOME":str(directory.parent),"PATH":os.environ["PATH"]})
+        for name in ("Caddyfile","home.json"):
+            if (stage/name).read_bytes()!=(directory/name).read_bytes():
+                (stage/name).replace(directory/name)
+    return kit
 
 
 class Voice:
@@ -143,7 +170,7 @@ async def start():
     ui=await listen("0.0.0.0",8099,"/",ingress)
     if not KIT.exists():
         await READY.wait()
-    kit=json.loads((KIT/"home.json").read_bytes())
+    kit=prepare_gateway(KIT,BIN/"Cloud.Caddyfile",BIN/"caddy")
     voice=Voice(kit["voice_key"],mode)
     local=await listen("127.0.0.1",17402,"/_homcontrols/voice",voice.handle)
     env={"HOME":str(ROOT),"PATH":os.environ["PATH"]}

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3
+
+Migrate paired gateways to homcontrols.cloud, including the FRP domain, TLS peer,
+control address and local listener. The app keeps its device identity and voice links.
+Open the dashboard from the portal after the update. Your browser may ask you to
+sign in to Home Assistant again on the new address.
+
 ## 0.1.2
 
 Use admin.homcontrols.cloud for pairing and homcontrols.cloud for remote dashboards.

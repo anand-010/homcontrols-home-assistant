@@ -103,9 +103,8 @@ def agent():
     os.chdir(ROOT)
     os.umask(0o077)
     kit = json.loads(Path("home.json").read_text())
-    if kit.get("portal") and kit.get("endpoint") == "https://control.relay.homcontrols.com:7443":
-        # Keep the existing FRP hostname and local key pair until replacement.
-        kit["endpoint"] = "https://control.homcontrols.cloud:7443"
+    if kit.get("portal") and kit.get("edge_tls") and kit.get("suffix") != "homcontrols.cloud":
+        raise ValueError("Update the gateway configuration before connecting")
     context = None
     if kit.get("oracle"):
         context = ssl.create_default_context(cafile="fleet-ca.pem")
@@ -118,6 +117,7 @@ def agent():
         while True:
             try:
                 request = urllib.request.Request(kit["endpoint"] + "/assign/" + kit["tenant"], method="POST",
+                                                 data=b'{"mode":"cloud-v1"}' if kit.get("portal") and kit.get("edge_tls") else None,
                                                  headers={"Authorization": "Bearer " + kit["token"]})
                 with urllib.request.urlopen(request, timeout=12, context=context) as result:
                     assignment = json.load(result)
