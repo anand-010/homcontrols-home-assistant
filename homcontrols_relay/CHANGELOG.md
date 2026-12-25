@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.5
+
+Pin typing_extensions for the Python 3.12 image on ARM64 and AMD64.
+This fixes the 0.1.4 dependency installation error and preserves pairing.
+
 ## 0.1.4
 
 Pin the Python base image and wheel hashes for both architectures. Include
