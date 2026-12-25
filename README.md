@@ -28,4 +28,8 @@ normal Home Assistant authentication. Stop the app to disconnect the local tunne
 
 The build verifies the downloaded [FRP](https://github.com/fatedier/frp) and
 [Caddy](https://github.com/caddyserver/caddy) releases against pinned SHA-256 checksums.
+The original app source is licensed under [Apache 2.0](LICENSE). Third-party
+software retains its own terms. See the [notices](homcontrols_relay/THIRD-PARTY-NOTICES.txt).
+This grant excludes brand marks, logos and the hosted relay service.
+
 This repository contains the app only. It does not include a relay server.

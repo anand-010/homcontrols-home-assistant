@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4
+
+Pin the Python base image and wheel hashes for both architectures. Include
+the app source license and third-party notices. Existing pairing is preserved.
+
 ## 0.1.3
 
 Migrate paired gateways to homcontrols.cloud, including the FRP domain, TLS peer,
