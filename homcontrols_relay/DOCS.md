@@ -1,5 +1,7 @@
 # Homcontrols Relay
 
+Use the exact relay address shown in your account. For homes on `homcontrols.cloud`, HTTPS ends on the Azure relay, which can read dashboard traffic. An encrypted FRP connection carries it onward to the app. For homes paired before the move, open your new address through the portal. Existing installations retain their pairing. Always keep Home Assistant authentication enabled.
+
 Use the same Homcontrols account for the gateway and both voice providers. The operator must deploy the voice-enabled portal before pairing. A Homcontrols pilot account has one gateway slot. Keep an existing gateway paired until you are ready to move it.
 
 1. Verify the normal Home Assistant login is enabled. This pilot expects the local dashboard to use HTTP on port 8123. Do not use trusted-network login bypass for the app network. Home Assistant sees requests from the proxy, so IP bans may affect all remote users.

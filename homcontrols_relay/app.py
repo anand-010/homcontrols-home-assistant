@@ -22,7 +22,7 @@ from entities import dispatch, ASSISTANTS
 ROOT=Path("/data")
 KIT=ROOT/"gateway"
 BIN=Path("/opt/homcontrols")
-PORTAL="https://admin.relay.homcontrols.com"
+PORTAL="https://admin.homcontrols.cloud"
 CSRF=secrets.token_urlsafe(32)
 PAIR_LOCK=asyncio.Lock()
 READY=asyncio.Event()
@@ -72,7 +72,7 @@ def install(archive,slug):
                     raise ValueError
                 (stage/name).write_bytes(bundle.extractfile(file).read())
         kit=json.loads((stage/"home.json").read_bytes())
-        if (kit["tenant"]!=slug or kit["endpoint"]!="https://control.relay.homcontrols.com:7443"
+        if (kit["tenant"]!=slug or kit["endpoint"]!="https://control.homcontrols.cloud:7443"
             or not re.fullmatch("[a-f0-9]{64}",kit["voice_key"]) or not kit["portable"]):
             raise ValueError
         stage.rename(KIT)
@@ -105,9 +105,10 @@ async def ingress(request):
             else:
                 error="Paste the complete Home Assistant pairing code."
     if KIT.exists():
-        slug=json.loads((KIT/"home.json").read_bytes())["tenant"]
+        kit=json.loads((KIT/"home.json").read_bytes())
+        host=kit["tenant"]+".homcontrols.cloud"
         body=f"""<h2>Gateway paired</h2><p>Open the portal to check the tunnel and voice links.</p>
-        <p><a href="https://{slug}.relay.homcontrols.com/" target="_blank" rel="noreferrer">Open remote dashboard ↗</a></p>
+        <p><a href="https://{host}/" target="_blank" rel="noreferrer">Open remote dashboard ↗</a></p>
         <p>Manage devices in Settings → Voice assistants → Expose. Choose your exposure source in the app configuration.</p>"""
     else:
         body=f"""<h2>Connect your home</h2>

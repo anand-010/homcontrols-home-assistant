@@ -103,6 +103,9 @@ def agent():
     os.chdir(ROOT)
     os.umask(0o077)
     kit = json.loads(Path("home.json").read_text())
+    if kit.get("portal") and kit.get("endpoint") == "https://control.relay.homcontrols.com:7443":
+        # Keep the existing FRP hostname and local key pair until replacement.
+        kit["endpoint"] = "https://control.homcontrols.cloud:7443"
     context = None
     if kit.get("oracle"):
         context = ssl.create_default_context(cafile="fleet-ca.pem")
