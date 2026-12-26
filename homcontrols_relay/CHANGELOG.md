@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.6
+
+Check the private device certificate daily and renew within 60 days of expiry.
+Keep the current pairing and voice links. Requires a renewal-enabled control server.
+
 ## 0.1.5
 
 Pin typing_extensions for the Python 3.12 image on ARM64 and AMD64.
