@@ -21,7 +21,7 @@ your pairing code, device credentials or backup files.
 
 ## Verify a release
 
-For 0.1.6 the public PEM SHA-256 is
+For 0.1.7 the public PEM SHA-256 is
 `65ff3b3503b69b1aee136dc536725ad48be127405cbd052c5e6fbfad0d5de7e4`.
 Check the pin against your separately saved copy. Run `python -I verify_release.py`
 in the app folder with OpenSSL 3 installed. Review the Dockerfile before building.

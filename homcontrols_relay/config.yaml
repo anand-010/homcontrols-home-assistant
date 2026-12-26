@@ -1,7 +1,7 @@
 name: Homcontrols Relay
 slug: homcontrols_relay
 description: Remote dashboard and selected voice controls over one Homcontrols tunnel
-version: "0.1.6"
+version: "0.1.7"
 arch:
   - amd64
   - aarch64

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.7
+
+Wait briefly for Home Assistant to confirm power and brightness changes before
+replying to Alexa or Google Home. Only state checks are retried. Delayed devices
+that cannot be confirmed return an error instead of a stale success response.
+Existing pairings and voice links are preserved. This update does not enable
+automatic reporting of changes made outside these apps.
+
 ## 0.1.6
 
 Check the private device certificate daily and renew within 60 days of expiry.
