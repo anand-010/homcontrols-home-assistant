@@ -168,6 +168,13 @@ def renew_device(kit, active, context):
     return candidate
 
 
+def retry_window(current, last_online, now):
+    # Keep jitter during a worker outage. A home that has never connected,
+    # or a prolonged outage, still backs off to the original one-minute cap.
+    recent = last_online is not None and 0 <= now - last_online < 120
+    return min(16 if recent else 60, current * 2)
+
+
 def agent():
     os.chdir(ROOT)
     os.umask(0o077)
@@ -191,6 +198,7 @@ def agent():
                 logging.warning("Device renewal delayed (%s)",type(exc).__name__)
                 due=time.monotonic()+random.uniform(90,300)
     child, owner, backoff = None, None, 2
+    last_online = None
     def stop(*args):
         raise SystemExit
     signal.signal(signal.SIGTERM, stop)
@@ -228,6 +236,7 @@ def agent():
                                     break
                                 backoff = 2
                                 if kit.get("portal"):
+                                    last_online = time.monotonic()
                                     try:
                                         maintain()
                                         report_usage(kit, assignment["ticket"], context)
@@ -241,7 +250,7 @@ def agent():
             except Exception as error:
                 logging.warning("Assignment unavailable (%s), retrying", type(error).__name__)
             time.sleep(random.uniform(backoff / 2, backoff))
-            backoff = min(60, backoff * 2)
+            backoff = retry_window(backoff, last_online, time.monotonic())
     finally:
         if child and child.poll() is None:
             child.terminate()

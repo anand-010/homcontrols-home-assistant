@@ -3,16 +3,16 @@
     "Cloud.Caddyfile": "c47c8d15ee1c51f1f65baa58537caaa056b534ab82e603d2549ec49903a80b69",
     "Dockerfile": "72bb7408fa1cf96aec79756f1d3ad6780200a156b25903cb1b7ff67b5db463e7",
     "LICENSE": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
-    "THIRD-PARTY-NOTICES.txt": "f8d966a016aea38d22a7180c66e334fb13ac3d6c82991341d19c149bd3f7237c",
+    "THIRD-PARTY-NOTICES.txt": "ebca628875390616be28eb7199dd137f623915b368d134ea668450e857b84539",
     "app.py": "3b31720395eabd8baa1521607c172b3a1ae10a332cb8370ee057827dd2d7b0c7",
     "assets.json": "48af17ba5bc9da375b326827fc7dd414f3ca58e8ae45544df409f54bcbb470e5",
-    "config.yaml": "070822fd72482ce137dd542c1dae44990f4b7136ad33475a729a8b1fbab1a01d",
+    "config.yaml": "c44978f29544c23c6cfeef2375b0be1be33a64751975bbefa4b1d49723b5d726",
     "entities.py": "9e89258ef933fe4e37cb205b92f2397f6d1cc82718e59f3e3c0b7d30b5b82d99",
-    "home.py": "b5c94c47f25fde5c0241a9d120165c13cb4857779023190a143421927139c2f5",
+    "home.py": "07543165dbcbb588babefdbb75c8729eab37770b335aa9b4956e917886ff9262",
     "install_binaries.py": "63e1065372d463800bcfa15ed4a99e0349836b9ee8839434f530822f8d30a40d",
     "requirements.lock": "bae55e1132ff469dace77413c1c74efc3ca48c2158c8f95e480712bd9b964df5",
-    "verify_release.py": "a2003d77f5a078d2d0fddff2ba9caa2e675be797f5c0a4faa4706d3e1a1777a3"
+    "verify_release.py": "c6df01d676c2ae19f93958e6299aa4d637169e5ea4706e18583838de6d4d2c57"
   },
   "product": "homcontrols_relay",
-  "version": "0.1.8"
+  "version": "0.1.9"
 }

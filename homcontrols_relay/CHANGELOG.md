@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.9
+
+Recently connected gateways retry sooner during a worker outage. Retries remain
+randomized and slow down after two minutes. Expanded dependency notices include
+links to the matching Go module sources. Pairing and exposure settings stay intact.
+
 ## 0.1.8
 
 New installations default to Assist. Both linked services use the same Assist
