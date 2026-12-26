@@ -20,6 +20,13 @@ from aiohttp import web, ClientSession, ClientTimeout
 
 from entities import dispatch, ASSISTANTS
 
+EXPOSURE = web.AppKey("exposure", str)
+EXPOSURE_INFO = {
+    "assist": "Assist · Both linked services use your Assist list, including automatically exposed devices.",
+    "provider": "Provider · Alexa and Google Home each use their own exposure list.",
+    "disabled": "Disabled · No devices are available for voice control through this app.",
+}
+
 ROOT=Path("/data")
 KIT=ROOT/"gateway"
 BIN=Path("/opt/homcontrols")
@@ -136,13 +143,16 @@ async def ingress(request):
         host=kit["tenant"]+".homcontrols.cloud"
         body=f"""<h2>Gateway paired</h2><p>Open the portal to check the tunnel and voice links.</p>
         <p><a href="https://{host}/" target="_blank" rel="noreferrer">Open remote dashboard ↗</a></p>
-        <p>Manage devices in Settings → Voice assistants → Expose. Choose your exposure source in the app configuration.</p>"""
+"""
     else:
         body=f"""<h2>Connect your home</h2>
         <p>Sign in to Homcontrols, choose Get Home Assistant pairing code and paste it here. This publishes your dashboard through HTTPS. Keep Home Assistant login enabled.</p>
         <form method="post"><input type="hidden" name="csrf" value="{CSRF}">
         <label>One-time code<input type="password" autocomplete="off" required name="code"></label>
         <button>Pair this home</button></form><p role="alert">{error}</p>"""
+    body+=f"""<h3>Voice sharing</h3><p>{EXPOSURE_INFO[request.app[EXPOSURE]]}</p>
+    <p>Review devices in Settings → Voice assistants → Expose. To change the list source,
+    open the app configuration, save your Exposure choice and restart this app.</p>"""
     return web.Response(content_type="text/html",headers={"Cache-Control":"no-store","Referrer-Policy":"no-referrer",
         "Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'"},
         text=f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -151,10 +161,11 @@ async def ingress(request):
         <main><strong>Homcontrols</strong>{body}<a href="{PORTAL}/home/" target="_blank" rel="noreferrer">Open Homcontrols portal ↗</a></main></html>""")
 
 
-async def listen(host,port,path,handler):
+async def listen(host,port,path,handler,mode=None):
     app=web.Application(client_max_size=65536)
     app.router.add_post(path,handler)
     if handler is ingress:
+        app[EXPOSURE]=mode
         app.router.add_get(path,handler)
     runner=web.AppRunner(app,access_log=None)
     await runner.setup()
@@ -165,9 +176,9 @@ async def listen(host,port,path,handler):
 async def start():
     os.umask(0o077)
     mode=json.loads((ROOT/"options.json").read_bytes())["exposure"]
-    if mode not in ("assist","provider","disabled"):
+    if mode not in EXPOSURE_INFO:
         raise ValueError("Invalid exposure option")
-    ui=await listen("0.0.0.0",8099,"/",ingress)
+    ui=await listen("0.0.0.0",8099,"/",ingress,mode)
     if not KIT.exists():
         await READY.wait()
     kit=prepare_gateway(KIT,BIN/"Cloud.Caddyfile",BIN/"caddy")

@@ -4,15 +4,15 @@
     "Dockerfile": "72bb7408fa1cf96aec79756f1d3ad6780200a156b25903cb1b7ff67b5db463e7",
     "LICENSE": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
     "THIRD-PARTY-NOTICES.txt": "f8d966a016aea38d22a7180c66e334fb13ac3d6c82991341d19c149bd3f7237c",
-    "app.py": "b46999ae3de0cdfea28c047dfc1610ff4e115c13e0a487a9152bde6cbacc762d",
+    "app.py": "3b31720395eabd8baa1521607c172b3a1ae10a332cb8370ee057827dd2d7b0c7",
     "assets.json": "48af17ba5bc9da375b326827fc7dd414f3ca58e8ae45544df409f54bcbb470e5",
-    "config.yaml": "c3d07438c8c5783b367b61aa0cac586a593d711844322620f6b047b77702fce3",
+    "config.yaml": "070822fd72482ce137dd542c1dae44990f4b7136ad33475a729a8b1fbab1a01d",
     "entities.py": "9e89258ef933fe4e37cb205b92f2397f6d1cc82718e59f3e3c0b7d30b5b82d99",
     "home.py": "b5c94c47f25fde5c0241a9d120165c13cb4857779023190a143421927139c2f5",
     "install_binaries.py": "63e1065372d463800bcfa15ed4a99e0349836b9ee8839434f530822f8d30a40d",
     "requirements.lock": "bae55e1132ff469dace77413c1c74efc3ca48c2158c8f95e480712bd9b964df5",
-    "verify_release.py": "99a149138ba5551382413887eea303f9e0b89e80c211eb11e4c043f006bdf008"
+    "verify_release.py": "a2003d77f5a078d2d0fddff2ba9caa2e675be797f5c0a4faa4706d3e1a1777a3"
   },
   "product": "homcontrols_relay",
-  "version": "0.1.7"
+  "version": "0.1.8"
 }

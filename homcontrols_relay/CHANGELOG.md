@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.8
+
+New installations default to Assist. Both linked services use the same Assist
+exposure list, including automatically exposed devices. Review this list before
+linking. The app web UI shows which mode is active. Existing configurations stay
+in place. To switch, select assist under Configuration, save and restart the app.
+
 ## 0.1.7
 
 Wait briefly for Home Assistant to confirm power and brightness changes before

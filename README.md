@@ -19,9 +19,14 @@ HTTP service on port 8123. Keep Home Assistant login enabled. Do not use a trust
 network login bypass for the app. Each account has one gateway slot. Never publish
 your pairing code, device credentials or backup files.
 
+**Voice sharing** defaults to **assist** for new installations. Linked Alexa and
+Google Home accounts can control supported devices on the Home Assistant Assist
+list. Check automatically exposed devices too. Choose **provider** for independent
+lists or **disabled** for dashboard access only.
+
 ## Verify a release
 
-For 0.1.7 the public PEM SHA-256 is
+For 0.1.8 the public PEM SHA-256 is
 `65ff3b3503b69b1aee136dc536725ad48be127405cbd052c5e6fbfad0d5de7e4`.
 Check the pin against your separately saved copy. Run `python -I verify_release.py`
 in the app folder with OpenSSL 3 installed. Review the Dockerfile before building.
