@@ -18,7 +18,7 @@ import time
 
 from aiohttp import web, ClientSession, ClientTimeout
 
-from entities import dispatch, ASSISTANTS
+from entities import dispatch, ASSISTANTS, ENTITY, inventory
 
 HA_PORT = web.AppKey("home_assistant_port", int)
 EXPOSURE = web.AppKey("exposure", str)
@@ -188,6 +188,87 @@ async def listen(host,port,path,handler,mode=None,ha_port=8123):
     return runner
 
 
+def refresh_message(kit, providers):
+    body=json.dumps(dict(home=kit["tenant"],ts=int(time.time()),nonce=secrets.token_hex(16),
+                         providers=sorted(providers)),separators=(",",":")).encode()
+    signature=hmac.digest(bytes.fromhex(kit["voice_key"]),b"refresh:"+body,"sha256").hex()
+    return body,{"Content-Type":"application/json","X-Homcontrols-Signature":signature}
+
+
+def shared_changes(changes, exposed, mode):
+    if mode=="disabled":
+        return []
+    return [provider for provider,assistant in ASSISTANTS.items()
+            if inventory(exposed,changes,"conversation" if mode=="assist" else assistant)]
+
+
+async def watch_once(client,kit,mode):
+    # Only local Core receives the Supervisor token. Coalesce a burst before
+    # checking exposure. No names, entity IDs or state values in the wake-up.
+    async with client.ws_connect("ws://supervisor/core/websocket",heartbeat=30,
+                                 max_msg_size=16*1024*1024) as ws:
+        async with asyncio.timeout(15):
+            if (await ws.receive_json())["type"]!="auth_required":
+                raise RuntimeError
+            await ws.send_json({"type":"auth","access_token":os.environ["SUPERVISOR_TOKEN"]})
+            if (await ws.receive_json())["type"]!="auth_ok":
+                raise RuntimeError
+            await ws.send_json(dict(type="subscribe_events",event_type="state_changed",id=1))
+            if not (await ws.receive_json()).get("success"):
+                raise RuntimeError
+        pending={}
+        number=1
+        while True:
+            msg=await ws.receive_json()
+            if msg.get("type")!="event":
+                continue
+
+            def collect(event):
+                data=event["event"]["data"]
+                row=data.get("new_state") or data.get("old_state")
+                if row and ENTITY.fullmatch(row["entity_id"]) and len(pending)<1024:
+                    pending[row["entity_id"]]=row
+            collect(msg)
+            if not pending:
+                continue
+            await asyncio.sleep(.55)
+            number+=1
+            async with asyncio.timeout(8):
+                await ws.send_json(dict(type="homeassistant/expose_entity/list",id=number))
+                while True:
+                    msg=await ws.receive_json()
+                    if msg.get("type")=="event":
+                        collect(msg)
+                    elif msg.get("id")==number:
+                        break
+            providers=shared_changes(pending.values(),msg["result"]["exposed_entities"],mode)
+            pending.clear()
+            if providers:
+                body,headers=refresh_message(kit,providers)
+                async with client.post(PORTAL+"/voice/changed/",data=body,headers=headers,
+                                       allow_redirects=False) as response:
+                    if response.status!=204:
+                        raise RuntimeError
+
+
+async def watch(kit,mode):
+    if mode=="disabled":
+        return
+    delay=2
+    while True:
+        started=time.monotonic()
+        try:
+            async with ClientSession(timeout=ClientTimeout(total=8)) as client:
+                await watch_once(client,kit,mode)
+        except Exception:
+            # The portal also reconciles missed updates. Never interrupt FRP.
+            if time.monotonic()-started>120:
+                delay=2
+            print("Voice refresh unavailable. Retrying.",flush=True)
+            await asyncio.sleep(delay)
+            delay=min(delay*2,120)
+
+
 async def start():
     os.umask(0o077)
     options=json.loads((ROOT/"options.json").read_bytes())
@@ -202,6 +283,7 @@ async def start():
     voice=Voice(kit["voice_key"],mode)
     local=await listen("127.0.0.1",17402,"/_homcontrols/voice",voice.handle)
     env={"HOME":str(ROOT),"PATH":os.environ["PATH"]}
+    watcher=asyncio.create_task(watch(kit,mode))
     children=[]
     try:
         # Always use the agent and executables bundled with this image.
@@ -216,6 +298,8 @@ async def start():
         await asyncio.wait([asyncio.create_task(p.wait()) for p in children],return_when=asyncio.FIRST_COMPLETED)
         raise RuntimeError("A gateway process exited")
     finally:
+        watcher.cancel()
+        await asyncio.gather(watcher,return_exceptions=True)
         for proc in children:
             if proc.returncode is None:
                 with suppress(ProcessLookupError):

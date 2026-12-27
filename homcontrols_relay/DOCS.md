@@ -14,3 +14,7 @@ Use the same Homcontrols account for the gateway and both voice providers. The o
 The app supports on/off for individual lights, switches and fans plus dimming for compatible lights. Other device types and groups are excluded. Do not expose switches that operate locks, gates or hazardous loads. Discovery is on demand. The local Supervisor credential stays inside the app.
 
 Disconnect providers on the portal or stop this app for immediate local isolation. To move accounts, revoke the old gateway on the portal and remove the old app data before reinstalling. Protect backups as credentials.
+
+## State updates
+
+From 0.1.11 the app listens to local state changes. For shared lights, switches and fans it sends a signed refresh signal to Homcontrols. The signal identifies the home and affected assistants, with no device names or state values. This can reveal when activity occurs. Select Disabled under Exposure and restart to stop it. The relay independently checks each assistant’s current list before sharing power, brightness and reachability. Background reporting requires separate provider setup and account linking. Ordinary commands and status checks still work without it.

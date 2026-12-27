@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.11
+
+- Watch Home Assistant state changes locally. A signed refresh signal for shared devices lets the relay recheck state and reachability for linked assistants with reporting enabled.
+- No changes to pairing, ports or exposure. Selecting Disabled stops the watcher after restart.
+
 ## 0.1.10
 
 Choose the internal Home Assistant HTTP port in Configuration and restart the app.
