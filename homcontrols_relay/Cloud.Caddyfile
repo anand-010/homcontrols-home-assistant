@@ -21,7 +21,7 @@ http://__HOME__:18080 {
         reverse_proxy 127.0.0.1:17402
     }
     handle {
-        reverse_proxy http://homeassistant:8123 {
+        reverse_proxy http://homeassistant:__HA_PORT__ {
             header_up -X-Forwarded-For
             header_up -Forwarded
         }

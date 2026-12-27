@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.10
+
+Choose the internal Home Assistant HTTP port in Configuration and restart the app.
+The default remains 8123. The app shows the local address and keeps your pairing,
+voice links and exposure settings. Use only your authenticated dashboard port.
+
 ## 0.1.9
 
 Recently connected gateways retry sooner during a worker outage. Retries remain

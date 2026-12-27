@@ -20,6 +20,7 @@ from aiohttp import web, ClientSession, ClientTimeout
 
 from entities import dispatch, ASSISTANTS
 
+HA_PORT = web.AppKey("home_assistant_port", int)
 EXPOSURE = web.AppKey("exposure", str)
 EXPOSURE_INFO = {
     "assist": "Assist · Both linked services use your Assist list, including automatically exposed devices.",
@@ -36,17 +37,25 @@ PAIR_LOCK=asyncio.Lock()
 READY=asyncio.Event()
 
 
-def prepare_gateway(directory, template, caddy):
+def dashboard_port(value):
+    if type(value) is not int or not 1 <= value <= 65535:
+        raise ValueError("Home Assistant HTTP port must be an integer from 1 to 65535")
+    return value
+
+
+def prepare_gateway(directory, template, caddy, port=8123):
     """Upgrade in place before starting either process. Safe to repeat after a restart."""
+    port=dashboard_port(port)
     path=directory/"home.json"
     kit=json.loads(path.read_bytes())
     slug=kit["tenant"]
     if (not re.fullmatch(r"r-[0-9a-f]{32}",slug) or not kit.get("portal")
-            or not kit.get("oracle") or not kit.get("portable") or kit.get("local_port")!=8123
+            or not kit.get("oracle") or not kit.get("portable")
             or not re.fullmatch("[a-f0-9]{64}",kit["voice_key"])):
         raise ValueError("Unrecognized Home Assistant gateway")
     host=slug+".homcontrols.cloud"
-    config=template.read_text().replace("__HOME__",host)
+    config=template.read_text().replace("__HOME__",host).replace("__HA_PORT__",str(port))
+    kit["local_port"]=port
     kit.update(suffix="homcontrols.cloud", endpoint="https://control.homcontrols.cloud:7443",edge_tls=True)
     # Write the listener before the mode flag. A partial write will be retried
     # before FRP starts, so the old HTTP listener can never serve the new route.
@@ -115,6 +124,7 @@ def install(archive,slug):
 async def ingress(request):
     if request.remote!="172.30.32.2":
         raise web.HTTPForbidden()
+    port=dashboard_port(request.app.get(HA_PORT,8123))
     error=""
     if request.method=="POST":
         form=await request.post()
@@ -128,7 +138,7 @@ async def ingress(request):
                 try:
                     async with ClientSession(timeout=ClientTimeout(total=20)) as client:
                         async with client.post(PORTAL+"/app/claim/",allow_redirects=False,
-                                data={"relay":match[1],"port":"8123"},
+                                data={"relay":match[1],"port":str(port)},
                                 headers={"Authorization":"Bearer "+match[2]}) as response:
                             if response.status!=200 or response.content_type!="application/gzip":
                                 raise ValueError
@@ -150,7 +160,11 @@ async def ingress(request):
         <form method="post"><input type="hidden" name="csrf" value="{CSRF}">
         <label>One-time code<input type="password" autocomplete="off" required name="code"></label>
         <button>Pair this home</button></form><p role="alert">{error}</p>"""
-    body+=f"""<h3>Voice sharing</h3><p>{EXPOSURE_INFO[request.app[EXPOSURE]]}</p>
+    body+=f"""<h3>Home Assistant dashboard</h3>
+    <p>Local HTTP address · <strong>http://homeassistant:{port}</strong></p>
+    <p>To change the internal port, open Homcontrols Relay → Configuration → Home Assistant port.
+    Save and restart this app. Your pairing stays in place.</p>
+    <h3>Voice sharing</h3><p>{EXPOSURE_INFO[request.app[EXPOSURE]]}</p>
     <p>Review devices in Settings → Voice assistants → Expose. To change the list source,
     open the app configuration, save your Exposure choice and restart this app.</p>"""
     return web.Response(content_type="text/html",headers={"Cache-Control":"no-store","Referrer-Policy":"no-referrer",
@@ -161,11 +175,12 @@ async def ingress(request):
         <main><strong>Homcontrols</strong>{body}<a href="{PORTAL}/home/" target="_blank" rel="noreferrer">Open Homcontrols portal ↗</a></main></html>""")
 
 
-async def listen(host,port,path,handler,mode=None):
+async def listen(host,port,path,handler,mode=None,ha_port=8123):
     app=web.Application(client_max_size=65536)
     app.router.add_post(path,handler)
     if handler is ingress:
         app[EXPOSURE]=mode
+        app[HA_PORT]=dashboard_port(ha_port)
         app.router.add_get(path,handler)
     runner=web.AppRunner(app,access_log=None)
     await runner.setup()
@@ -175,13 +190,15 @@ async def listen(host,port,path,handler,mode=None):
 
 async def start():
     os.umask(0o077)
-    mode=json.loads((ROOT/"options.json").read_bytes())["exposure"]
+    options=json.loads((ROOT/"options.json").read_bytes())
+    mode=options["exposure"]
+    port=dashboard_port(options.get("home_assistant_port",8123))
     if mode not in EXPOSURE_INFO:
         raise ValueError("Invalid exposure option")
-    ui=await listen("0.0.0.0",8099,"/",ingress,mode)
+    ui=await listen("0.0.0.0",8099,"/",ingress,mode,port)
     if not KIT.exists():
         await READY.wait()
-    kit=prepare_gateway(KIT,BIN/"Cloud.Caddyfile",BIN/"caddy")
+    kit=prepare_gateway(KIT,BIN/"Cloud.Caddyfile",BIN/"caddy",port)
     voice=Voice(kit["voice_key"],mode)
     local=await listen("127.0.0.1",17402,"/_homcontrols/voice",voice.handle)
     env={"HOME":str(ROOT),"PATH":os.environ["PATH"]}
