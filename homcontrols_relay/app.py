@@ -28,6 +28,9 @@ EXPOSURE_INFO = {
     "disabled": "Disabled · No devices are available for voice control through this app.",
 }
 
+EXPANDED=False
+ACTIONS=()
+
 ROOT=Path("/data")
 KIT=ROOT/"gateway"
 BIN=Path("/opt/homcontrols")
@@ -96,7 +99,7 @@ class Voice:
         try:
             msg=self.verify(await request.read(),request.headers.get("X-Homcontrols-Signature",""))
             async with asyncio.timeout(4.5):
-                data=await dispatch(msg["provider"],msg["ops"],self.mode)
+                data=await dispatch(msg["provider"],msg["ops"],self.mode,EXPANDED,ACTIONS)
             return web.json_response(data,headers={"Cache-Control":"no-store"})
         except web.HTTPException:
             raise
@@ -165,6 +168,7 @@ async def ingress(request):
     <p>To change the internal port, open Homcontrols Relay → Configuration → Home Assistant port.
     Save and restart this app. Your pairing stays in place.</p>
     <h3>Voice sharing</h3><p>{EXPOSURE_INFO[request.app[EXPOSURE]]}</p>
+    <p>Expanded devices · {"Enabled" if EXPANDED else "Off"}. Review sharing before enabling additional controls.</p>
     <p>Review devices in Settings → Voice assistants → Expose. To change the list source,
     open the app configuration, save your Exposure choice and restart this app.</p>"""
     return web.Response(content_type="text/html",headers={"Cache-Control":"no-store","Referrer-Policy":"no-referrer",
@@ -199,7 +203,7 @@ def shared_changes(changes, exposed, mode):
     if mode=="disabled":
         return []
     return [provider for provider,assistant in ASSISTANTS.items()
-            if inventory(exposed,changes,"conversation" if mode=="assist" else assistant)]
+            if inventory(exposed,changes,"conversation" if mode=="assist" else assistant,EXPANDED,actions=ACTIONS,provider=provider)]
 
 
 async def watch_once(client,kit,mode):
@@ -270,9 +274,12 @@ async def watch(kit,mode):
 
 
 async def start():
+    global EXPANDED,ACTIONS
     os.umask(0o077)
     options=json.loads((ROOT/"options.json").read_bytes())
     mode=options["exposure"]
+    EXPANDED=options.get("expanded_devices") is True
+    ACTIONS=frozenset(options.get("allowed_actions") or [])
     port=dashboard_port(options.get("home_assistant_port",8123))
     if mode not in EXPOSURE_INFO:
         raise ValueError("Invalid exposure option")

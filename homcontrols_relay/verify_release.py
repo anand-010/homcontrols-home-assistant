@@ -6,8 +6,8 @@ import subprocess
 import sys
 
 PIN="65ff3b3503b69b1aee136dc536725ad48be127405cbd052c5e6fbfad0d5de7e4"
-VERSION="0.1.11"
-FILES={"app.py","home.py","entities.py","install_binaries.py","assets.json","config.yaml",
+VERSION="0.1.12"
+FILES={"app.py","home.py","entities.py","extended.py","install_binaries.py","assets.json","config.yaml",
        "Cloud.Caddyfile","requirements.lock","verify_release.py","THIRD-PARTY-NOTICES.txt","LICENSE","Dockerfile"}
 
 

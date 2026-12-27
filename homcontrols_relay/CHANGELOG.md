@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.12
+
+Optional expanded voice devices, color and independent RGBW white controls. Review the exposure list before enabling. Existing installations keep basic sharing.
+
 ## 0.1.11
 
 - Watch Home Assistant state changes locally. A signed refresh signal for shared devices lets the relay recheck state and reachability for linked assistants with reporting enabled.
