@@ -6,14 +6,14 @@
     "THIRD-PARTY-NOTICES.txt": "ebca628875390616be28eb7199dd137f623915b368d134ea668450e857b84539",
     "app.py": "7333b81b8c86c3ad15888efb8752116f95d4965b826bb2635a23640133d32a84",
     "assets.json": "48af17ba5bc9da375b326827fc7dd414f3ca58e8ae45544df409f54bcbb470e5",
-    "config.yaml": "cd2c258df14c9cf3e30aaf81615831d5b5fa39d7a9bf0085eeeb129d79d28e3f",
-    "entities.py": "8a829ec7dff298a8cb2d18697e7d2981cc5e34d70c69808ea40c50c4ceb03e40",
+    "config.yaml": "b3a89366612523ded01b4648af40963328fe5330747c08a0410dc7f91e96abb0",
+    "entities.py": "d517fb88228640d6448889c0847b54cdacbd455118bf348171f24ec11b568041",
     "extended.py": "e5be6d1bc028969b104ecdd6bd6b6465f90bda290bddd73a8deba9adc0e2e5b6",
     "home.py": "07543165dbcbb588babefdbb75c8729eab37770b335aa9b4956e917886ff9262",
     "install_binaries.py": "63e1065372d463800bcfa15ed4a99e0349836b9ee8839434f530822f8d30a40d",
     "requirements.lock": "bae55e1132ff469dace77413c1c74efc3ca48c2158c8f95e480712bd9b964df5",
-    "verify_release.py": "f58a4124ba121ae6fa1bf8bea7e4c4aa7ca60f7f746ee259c46b4a67ff4dc557"
+    "verify_release.py": "5ea65996d01c1fc8fcd974bda2bfbde4fdfa3dcec1cf69f3d5b666bff6f05986"
   },
   "product": "homcontrols_relay",
-  "version": "0.1.12"
+  "version": "0.1.13"
 }

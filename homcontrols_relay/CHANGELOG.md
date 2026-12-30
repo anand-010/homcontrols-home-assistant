@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.13
+
+Alexa discovery uses the first enabled Home Assistant voice alias. Run discovery after updating. Device IDs, pairing, Google Home names and exposure settings stay unchanged.
+
 ## 0.1.12
 
 Optional expanded voice devices, color and independent RGBW white controls. Review the exposure list before enabling. Existing installations keep basic sharing.

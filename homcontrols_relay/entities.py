@@ -41,9 +41,10 @@ def inventory(exposed,states,assistant,expanded=False,unit="°C",actions=(),prov
             if kind=="remote" and entity in actions:
                 for label,button in extended.KEYS.items():
                     key=hashlib.sha256((entity+"#"+label).encode()).hexdigest()[:32]
-                    rows[key]=(entity,dict(kind="scene",name=name[:100]+" "+label,online=row["online"],_button=button))
+                    rows[key]=(entity,dict(kind="scene",name=name[:100]+" "+label,online=row["online"],_button=button,_suffix=label))
             for label,white in extended.white_rows(row):
                 key=hashlib.sha256((entity+"#"+label).encode()).hexdigest()[:32]
+                white["_suffix"]=label
                 rows[key]=(entity,white)
         key=hashlib.sha256(entity.encode()).hexdigest()[:32]
         rows[key]=(entity,row)
@@ -52,6 +53,30 @@ def inventory(exposed,states,assistant,expanded=False,unit="°C",actions=(),prov
 
 def public(row):
     return {k:v for k,v in row.items() if not k.startswith("_")}
+
+
+async def alexa_names(rpc,rows):
+    """Only look up eligible parents. Registry data stays local except the chosen name."""
+    parents=list(dict.fromkeys(entity for entity,_ in rows.values()))
+    if not parents:
+        return
+    try:
+        async with asyncio.timeout(0.8):
+            entries=await rpc("config/entity_registry/get_entries",entity_ids=parents)
+    except (RuntimeError,TimeoutError):
+        # Older Core releases may lack this optional registry command.
+        return
+    if not isinstance(entries,dict):
+        return
+    for entity,row in rows.values():
+        entry=entries.get(entity)
+        aliases=entry.get("aliases") if isinstance(entry,dict) else None
+        # A leading null is an explicit choice to use Home Assistant's own name.
+        if not isinstance(aliases,list) or not aliases or not isinstance(aliases[0],str):
+            continue
+        name=aliases[0].strip()[:120]
+        if name:
+            row["name"]=name[:100]+" "+row["_suffix"] if "_suffix" in row else name
 
 
 # One confirmation window shared across the entire command batch. A service
@@ -70,6 +95,8 @@ async def process(rpc,assistant,ops,expanded=False,actions=(),provider=None):
         return inventory(exposed,await rpc("get_states"),assistant,expanded,unit,actions,provider)
     current=await snapshot()
     if not ops:
+        if provider=="alexa":
+            await alexa_names(rpc,current)
         return {key:public(row) for key,(_,row) in current.items()}
     result={}
     targets={}

@@ -15,6 +15,12 @@ Basic mode supports on/off for individual lights, switches and fans plus dimming
 
 Disconnect providers on the portal or stop this app for immediate local isolation. To move accounts, revoke the old gateway on the portal and remove the old app data before reinstalling. Protect backups as credentials.
 
+## Alexa names
+
+From 0.1.13, Alexa discovery uses the first enabled name in **Settings → Voice assistants → Expose → entity → Aliases**. To use a custom name, turn off the default name and put the preferred alias first. Save, then say “Alexa, discover devices.” Alexa receives one name per device. An existing name edited in the Alexa app may need to be updated there. The separate white controls and remote buttons keep their suffixes. Pairing, device IDs, Google Home names and exposure selections stay unchanged.
+
+The app reads registry entries locally for supported, exposed entities. Only the selected name is sent for Alexa discovery. If the registry lookup is unavailable, the app falls back to the normal display name.
+
 ## State updates
 
 From 0.1.11 the app listens to local state changes. For supported shared devices it sends a signed refresh signal to Homcontrols. The signal identifies the home and affected assistants, with no device names or state values. This can reveal when activity occurs. Select Disabled under Exposure and restart to stop it. The relay independently checks each assistant’s current list before sharing state and reachability, including sensor data, climate readings, media inputs and settings when enabled. Background reporting requires separate provider setup and account linking. Ordinary commands and status checks still work without it.
